@@ -4,9 +4,10 @@ import JSON5 from 'json5';
 import type { EnvironmentConfigSlug } from 'sdk-environment';
 import YAML from 'yaml';
 
+import type { OrgSlug } from '@/src/domain.objects/OrgSlug';
+import type { RepoSlug } from '@/src/domain.objects/RepoSlug';
+
 import { readFileSync } from 'node:fs';
-import type { OrgSlug } from '../domain.objects/OrgSlug';
-import type { RepoSlug } from '../domain.objects/RepoSlug';
 import { getOneOrg } from './getOneOrg';
 import { getOneRepo } from './getOneRepo';
 

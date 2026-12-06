@@ -1,9 +1,9 @@
 import { BadRequestError } from 'helpful-errors';
 import type { EnvironmentConfigSlug } from 'sdk-environment';
 
-import type { OrgSlug } from '../domain.objects/OrgSlug';
-import type { RepoSlug } from '../domain.objects/RepoSlug';
-import type { SdkConfigUri } from '../domain.objects/SdkConfigUri';
+import type { OrgSlug } from '@/src/domain.objects/OrgSlug';
+import type { RepoSlug } from '@/src/domain.objects/RepoSlug';
+import type { SdkConfigUri } from '@/src/domain.objects/SdkConfigUri';
 
 /**
  * .what = derive full path from uri + context

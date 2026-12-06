@@ -4,7 +4,8 @@ import { z } from 'zod';
 import {
   SupplyAbsentError,
   SupplyDeniedError,
-} from '../domain.objects/SupplyError';
+} from '@/src/domain.objects/SupplyError';
+
 import { getAllBlockedSupplies } from './getAllBlockedSupplies';
 
 describe('getAllBlockedSupplies', () => {

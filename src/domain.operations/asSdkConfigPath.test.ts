@@ -1,7 +1,8 @@
 import { BadRequestError, getError } from 'helpful-errors';
 import { given, then, when } from 'test-fns';
 
-import { SdkConfigUri } from '../domain.objects/SdkConfigUri';
+import { SdkConfigUri } from '@/src/domain.objects/SdkConfigUri';
+
 import { asSdkConfigPath } from './asSdkConfigPath';
 
 describe('asSdkConfigPath', () => {

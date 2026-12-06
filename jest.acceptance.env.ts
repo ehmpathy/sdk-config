@@ -1,10 +1,12 @@
-import { existsSync } from 'fs';
-import { join } from 'path';
-import util from 'util';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import util from 'node:util';
 
-import { useKeyrack } from './src/.test/useKeyrack';
+import { jest } from '@jest/globals';
+import { ConstraintError } from 'helpful-errors';
 
-// eslint-disable-next-line no-undef
+import { useTestdbPortOverride } from './src/.test/assets/database/useTestdbPortOverride';
+
 jest.setTimeout(90000); // we're calling downstream apis
 
 // set console.log to not truncate nested objects
@@ -15,61 +17,30 @@ util.inspect.defaultOptions.depth = 5;
  * .why = prevent confusion and hard-to-debug errors from running tests in the wrong directory
  */
 if (!existsSync(join(process.cwd(), 'package.json')))
-  throw new Error('no package.json found in cwd. are you @gitroot?');
+  throw new ConstraintError(
+    'no package.json found in cwd — run the acceptance suite from the git root',
+    { cwd: process.cwd() },
+  );
 
 /**
- * .what = source credentials from keyrack for the test tier, and bar every ambient aws source, in
- *         one call.
- * .why = this REPLACED a guard that only ASSERTED `AWS_PROFILE || AWS_ACCESS_KEY_ID` was non-empty
- *        and never called `keyrack.source()`. on a host with an ambient instance role that assert
- *        passes while the sdk authenticates against the WRONG ACCOUNT — measured here as account
- *        261599400667 (`ahbode-camp-grove-role`) where the keyrack profile resolves to
- *        805192865516 (`ehmpathy-demo-for-grove`). it surfaced as an action-level AccessDenied that
- *        reads exactly like an iam policy gap.
- *
- *        ⛔ do NOT collapse this back to a presence check: a present credential is not a CORRECT
- *           credential. `useKeyrack` both supplies the right one and bars imds, so the suite runs on
- *           a keyrack credential or on none at all.
- *
- *        every argument is explicit, and each one carries weight:
- *        - `owner: 'ehmpath'` — always name the rack; the default matches today and may drift.
- *        - `mode: 'strict'` — keyrack.source has no `unlock` option (rhachet@1.47.5 accepts
- *          env|owner|key|reach|mode only), so a LOCKED rack grants no key and sets no AWS_PROFILE.
- *          `lenient` swallows that; `strict` exits 2 and names the key to unlock.
- */
-useKeyrack({ env: 'test', owner: 'ehmpath', mode: 'strict' });
-
-/**
- * .what = verify that required api keys are present; otherwise, fail fast
+ * .what = align CONFIG with ACCESS, before any test imports the environment.
  * .why =
- *   - prevent time wasted waiting on tests to fail due to missing api keys
- *   - prevent agents from giving up when they have access to credentials
+ *   - jest forces NODE_ENV=test, and sdk-environment derives config from NODE_ENV before access.
+ *     so a cloud run with ACCESS=prep still read config/test.json, and a request built from config
+ *     (e.g. a twilio signature) failed with prep access.
+ *   - `envStatic` caches at first import, so the alignment must land here, per worker, before the
+ *     first test imports `src/utils/environment`.
+ *   - an in-process run (LOCALLY=true) holds no ACCESS, so it stays on `test`. a cloud run with no
+ *     ACCESS never reaches here: jest.acceptance.prepare.ts stops it first.
+ * .note = keyrack is sourced once per run in jest.acceptance.prepare.ts, not here.
  */
-const apikeysConfigPath = join(
-  process.cwd(),
-  '.agent/repo=.this/role=any/skills/use.apikeys.json',
-);
-if (existsSync(apikeysConfigPath)) {
-  // direct import via require (json resolves automatically)
-  const config = require(apikeysConfigPath);
-  const requiredKeys: string[] = config?.apikeys?.required ?? [];
-  const keysAbsent = requiredKeys.filter((key) => !process.env[key]);
+const access = process.env.ACCESS ?? 'test';
+process.env.ACCESS = access;
+process.env.CONFIG = access;
 
-  if (keysAbsent.length > 0) {
-    throw new Error(`
-⛈️  apikeys required to run these acceptance tests were not supplied.
-
-   absent keys: ${keysAbsent.join(', ')}
-
-   you have access to these keys - you just forgot to source them.
-
-   run:
-     source .agent/repo=.this/role=any/skills/use.apikeys.sh && npm run test:acceptance
-
-   you must run these tests with these api keys.
-   you're forbidden to give up.
-   if you don't have privs to run use.apikeys.sh, ask a human for support.
-   chances are, you already have privs to do so though.
-`);
-  }
-}
+/**
+ * .what = declare this checkout's testdb port as TESTDB_PORT, for an in-process run with test access.
+ * .why = an in-process run opens the local testdb from this worker; a worktree's testdb binds a port
+ *        of its own, which the app dials only under test access. prep and prod access never read it.
+ */
+if (access === 'test') useTestdbPortOverride();
