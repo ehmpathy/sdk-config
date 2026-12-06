@@ -1,16 +1,14 @@
 import {
+  CreateSecretCommand,
+  SecretsManagerClient,
+} from '@aws-sdk/client-secrets-manager';
+import {
   DeleteParameterCommand,
   PutParameterCommand,
   SSMClient,
 } from '@aws-sdk/client-ssm';
-import {
-  CreateSecretCommand,
-  DeleteSecretCommand,
-  SecretsManagerClient,
-} from '@aws-sdk/client-secrets-manager';
-import { join } from 'path';
-
 import { BadRequestError, ConstraintError, getError } from 'helpful-errors';
+import { join } from 'path';
 import { given, then, useBeforeAll, when } from 'test-fns';
 import { getUuid } from 'uuid-fns';
 import { z } from 'zod';
@@ -20,7 +18,7 @@ import {
   genSdkConfigSupplierAwsParameterStore,
   genSdkConfigSupplierAwsSecretsManager,
   SdkConfigEnvironment,
-} from '@src/contract/sdk';
+} from '@/src/contract/sdk';
 
 // ⛔ the journey suite has its OWN fixture dir, and it must keep one. it shares
 //    `test-org` with the acceptance suite and differs on `repository`, so the
@@ -53,8 +51,12 @@ describe('sdk-config.journey', () => {
   // real AWS clients and suppliers
   const ssmClient = new SSMClient({ region: 'us-east-1' });
   const secretsClient = new SecretsManagerClient({ region: 'us-east-1' });
-  const paramSupplier = genSdkConfigSupplierAwsParameterStore({ client: ssmClient });
-  const secretSupplier = genSdkConfigSupplierAwsSecretsManager({ client: secretsClient });
+  const paramSupplier = genSdkConfigSupplierAwsParameterStore({
+    client: ssmClient,
+  });
+  const secretSupplier = genSdkConfigSupplierAwsSecretsManager({
+    client: secretsClient,
+  });
 
   // unique test values
   const testUuid = getUuid();
@@ -76,34 +78,48 @@ describe('sdk-config.journey', () => {
 
   // setup: create AWS resources
   beforeAll(async () => {
-    await ssmClient.send(new PutParameterCommand({
-      Name: testPaths.param,
-      Value: testParamValue,
-      Type: 'String',
-      Overwrite: true,
-    }));
+    await ssmClient.send(
+      new PutParameterCommand({
+        Name: testPaths.param,
+        Value: testParamValue,
+        Type: 'String',
+        Overwrite: true,
+      }),
+    );
 
     try {
-      await secretsClient.send(new CreateSecretCommand({
-        Name: testPaths.secret,
-        SecretString: testSecretValue,
-      }));
+      await secretsClient.send(
+        new CreateSecretCommand({
+          Name: testPaths.secret,
+          SecretString: testSecretValue,
+        }),
+      );
     } catch (error) {
       if (!(error instanceof Error)) throw error;
       if (error.name === 'ResourceExistsException') {
         // secret exists, read its current value (IAM may not allow write)
-        const { GetSecretValueCommand } = await import('@aws-sdk/client-secrets-manager');
-        const response = await secretsClient.send(new GetSecretValueCommand({
-          SecretId: testPaths.secret,
-        }));
+        const { GetSecretValueCommand } = await import(
+          '@aws-sdk/client-secrets-manager'
+        );
+        const response = await secretsClient.send(
+          new GetSecretValueCommand({
+            SecretId: testPaths.secret,
+          }),
+        );
         testSecretValue = response.SecretString ?? '';
-      } else if (error.name === 'InvalidRequestException' && error.message.includes('scheduled for deletion')) {
+      } else if (
+        error.name === 'InvalidRequestException' &&
+        error.message.includes('scheduled for deletion')
+      ) {
         // secret was scheduled for deletion by a prior test run
         // wait a few minutes for AWS to complete the delete, then re-run tests
-        throw new ConstraintError(`secret ${testPaths.secret} is scheduled for deletion`, {
-          hint: 'wait a few minutes for AWS to complete the delete, then re-run tests',
-          cause: error,
-        });
+        throw new ConstraintError(
+          `secret ${testPaths.secret} is scheduled for deletion`,
+          {
+            hint: 'wait a few minutes for AWS to complete the delete, then re-run tests',
+            cause: error,
+          },
+        );
       } else {
         throw error;
       }
@@ -114,7 +130,9 @@ describe('sdk-config.journey', () => {
   // .note = secrets are NOT deleted to avoid "scheduled for deletion" conflicts
   //         between test files. secrets are overwritten on subsequent runs.
   afterAll(async () => {
-    await ssmClient.send(new DeleteParameterCommand({ Name: testPaths.param })).catch(() => {});
+    await ssmClient
+      .send(new DeleteParameterCommand({ Name: testPaths.param }))
+      .catch(() => {});
   });
 
   // developer defines their config schema
@@ -155,7 +173,8 @@ describe('sdk-config.journey', () => {
         statics: `${TEST_CONFIG_DIR}/*.yml`,
         cache,
         suppliers: [paramSupplier, secretSupplier],
-        environment: testEnv,      });
+        environment: testEnv,
+      });
 
       then('returns a function with .static() and .filled() methods', () => {
         expect(typeof getConfig).toBe('function');
@@ -209,7 +228,9 @@ describe('sdk-config.journey', () => {
 
         then('same result from cache', async () => {
           const thirdResult = await getConfig();
-          expect(thirdResult.database.password).toBe(secondResult.database.password);
+          expect(thirdResult.database.password).toBe(
+            secondResult.database.password,
+          );
           expect(thirdResult.api.key).toBe(secondResult.api.key);
         });
       });
@@ -230,7 +251,8 @@ describe('sdk-config.journey', () => {
         statics: `${TEST_CONFIG_DIR}/*.yml`,
         cache: createCache(),
         suppliers: [paramSupplier, secretSupplier],
-        environment: testEnv,      });
+        environment: testEnv,
+      });
 
       then('helpful error is thrown with schema context', async () => {
         const error = await getError(async () => getConfig());
@@ -246,7 +268,8 @@ describe('sdk-config.journey', () => {
         statics: `${TEST_CONFIG_DIR}/*.yml`,
         cache: createCache(),
         suppliers: [], // no suppliers
-        environment: testEnv,      });
+        environment: testEnv,
+      });
 
       then('helpful error is thrown with scheme context', async () => {
         const error = await getError(async () => getConfig());

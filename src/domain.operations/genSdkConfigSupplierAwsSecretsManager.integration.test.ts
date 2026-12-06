@@ -7,7 +7,8 @@ import { ConstraintError, getError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 import { getUuid } from 'uuid-fns';
 
-import { SupplyAbsentError } from '../domain.objects/SupplyError';
+import { SupplyAbsentError } from '@/src/domain.objects/SupplyError';
+
 import { genSdkConfigSupplierAwsSecretsManager } from './genSdkConfigSupplierAwsSecretsManager';
 
 /**

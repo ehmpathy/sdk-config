@@ -1,8 +1,9 @@
 import { BadRequestError } from 'helpful-errors';
 
+import type { RepoSlug } from '@/src/domain.objects/RepoSlug';
+
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { RepoSlug } from '../domain.objects/RepoSlug';
 import { isSdkConfigPlaceholder } from './isSdkConfigPlaceholder';
 
 /**

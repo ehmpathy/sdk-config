@@ -1,4 +1,4 @@
-import type { SdkConfigEnvironment } from '../domain.objects/SdkConfigEnvironment';
+import type { SdkConfigEnvironment } from '@/src/domain.objects/SdkConfigEnvironment';
 
 /**
  * .what = determines if environment should failfast on validation errors

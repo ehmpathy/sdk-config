@@ -4,15 +4,16 @@ import { createCache as createInMemoryCacheV042 } from 'simple-in-memory-cache-v
 import { given, then, useBeforeAll, when } from 'test-fns';
 import { z } from 'zod';
 
-import { join } from 'node:path';
-import { SdkConfigEnvironment } from '../domain.objects/SdkConfigEnvironment';
-import type { SdkConfigSupplier } from '../domain.objects/SdkConfigSupplier';
+import { SdkConfigEnvironment } from '@/src/domain.objects/SdkConfigEnvironment';
+import type { SdkConfigSupplier } from '@/src/domain.objects/SdkConfigSupplier';
 import {
   SupplyAbsentError,
   SupplyDeniedError,
   SupplyError,
-} from '../domain.objects/SupplyError';
-import type { SupplyTolerance } from '../domain.objects/SupplyTolerance';
+} from '@/src/domain.objects/SupplyError';
+import type { SupplyTolerance } from '@/src/domain.objects/SupplyTolerance';
+
+import { join } from 'node:path';
 import { genGetConfig } from './genGetConfig';
 
 const TEST_CONFIG_DIR = join(__dirname, '../.test/assets/config');

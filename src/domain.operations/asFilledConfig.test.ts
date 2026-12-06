@@ -1,8 +1,9 @@
 import { BadRequestError, getError } from 'helpful-errors';
 import { given, then, useBeforeAll, when } from 'test-fns';
 
-import type { SdkConfigSupplier } from '../domain.objects/SdkConfigSupplier';
-import { SupplyDeniedError } from '../domain.objects/SupplyError';
+import type { SdkConfigSupplier } from '@/src/domain.objects/SdkConfigSupplier';
+import { SupplyDeniedError } from '@/src/domain.objects/SupplyError';
+
 import { asFilledConfig } from './asFilledConfig';
 
 describe('asFilledConfig', () => {

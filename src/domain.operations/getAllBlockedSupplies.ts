@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
-import type { SupplyOmission } from '../domain.objects/SupplyOmission';
-import type { SupplyTolerance } from '../domain.objects/SupplyTolerance';
+import type { SupplyOmission } from '@/src/domain.objects/SupplyOmission';
+import type { SupplyTolerance } from '@/src/domain.objects/SupplyTolerance';
 
 /**
  * .what = of the config supplies that were omitted (each a `SupplyOmission`),

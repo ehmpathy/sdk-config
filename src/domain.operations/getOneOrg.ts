@@ -1,6 +1,7 @@
 import { BadRequestError } from 'helpful-errors';
 
-import type { OrgSlug } from '../domain.objects/OrgSlug';
+import type { OrgSlug } from '@/src/domain.objects/OrgSlug';
+
 import { isSdkConfigPlaceholder } from './isSdkConfigPlaceholder';
 
 /**
