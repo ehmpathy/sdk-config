@@ -13,7 +13,7 @@
  * isSdkConfigPlaceholder({ value: '$.at(aws::param)' })  // → true
  *
  * @example a literal
- * isSdkConfigPlaceholder({ value: 'ahbode' })            // → false
+ * isSdkConfigPlaceholder({ value: 'surfco' })            // → false
  */
 export const isSdkConfigPlaceholder = (input: { value: string }): boolean =>
   input.value.startsWith('$.at(');

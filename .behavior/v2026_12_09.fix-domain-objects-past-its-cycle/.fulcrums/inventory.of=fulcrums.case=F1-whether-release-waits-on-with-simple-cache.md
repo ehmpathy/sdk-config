@@ -15,7 +15,7 @@ clean. B stays open as a later hygiene bump, and A tears down naught of it.
 
 ## .confidence
 
-95%. residual: a consumer's dpdm resolves paths the same way as here. svc-proknow runs the same command and reports `.pnpm/` paths, which supports it; verification proves it on a real consumer.
+95%. residual: a consumer's dpdm resolves paths the same way as here. the consumer runs the same command and reports `.pnpm/` paths, which supports it; verification proves it on a real consumer.
 
 ## .where
 

@@ -78,9 +78,9 @@ a scheme must match a registered supplier's `.scheme` exactly. any other scheme 
 
 **auto-resolution example:**
 
-for org `ehmpathy`, a repo named `svc-raisefloor`, with `environment.config = 'prod'` and config key `database.password`:
-- `$.at(aws::param)` resolves to ssm path `/ehmpathy/svc-raisefloor/prod/database.password`
-- `$.at(aws::secret)` resolves to secret `/ehmpathy/svc-raisefloor/prod/database.password`
+for org `ehmpathy`, a repo named `svc-surfschool`, with `environment.config = 'prod'` and config key `database.password`:
+- `$.at(aws::param)` resolves to ssm path `/ehmpathy/svc-surfschool/prod/database.password`
+- `$.at(aws::secret)` resolves to secret `/ehmpathy/svc-surfschool/prod/database.password`
 
 the org leads, so two orgs' repos of the same name never collide in one store.
 
@@ -104,7 +104,7 @@ auto-resolution needs an org and a repo. both are declared in the config; neithe
 
 ```yaml
 organization: ehmpathy
-repository: svc-raisefloor # optional — package.json `name` by default
+repository: svc-surfschool # optional — package.json `name` by default
 ```
 
 they are read on **every** load, whether or not any `$.at()` needs a resolve. so a bad value

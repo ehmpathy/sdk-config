@@ -15,7 +15,7 @@ clean. B is one package.json command plus one entry in `test:lint`, if ever want
 
 ## .confidence
 
-90%. residual: dpdm's walk into node_modules is proven on svc-proknow's run, not by a tree print here.
+90%. residual: dpdm's walk into node_modules is proven on the consumer's run, not by a tree print here.
 
 ## .where
 

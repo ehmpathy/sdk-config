@@ -25,7 +25,7 @@ import { getOneRepo } from './getOneRepo';
  *
  * @example
  * asStaticConfig({ statics: 'config/*.yml', choice: 'prod' })
- * // → { config: { … }, org: 'ahbode', repo: 'svc-raisefloor' }
+ * // → { config: { … }, org: 'surfco', repo: 'svc-surfschool' }
  */
 export const asStaticConfig = (input: {
   statics: string;

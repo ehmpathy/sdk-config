@@ -17,8 +17,8 @@ import { isSdkConfigPlaceholder } from './isSdkConfigPlaceholder';
  *         org aws rejects surfaces as a store error that names the derived path.
  *
  * @example from the config
- * getOneOrg({ static: { organization: 'ahbode' } })
- * // → 'ahbode'
+ * getOneOrg({ static: { organization: 'surfco' } })
+ * // → 'surfco'
  */
 export const getOneOrg = (input: {
   static: Record<string, unknown>;
@@ -36,7 +36,7 @@ export const getOneOrg = (input: {
 /**
  * .what = assert the value is a literal non-empty string, then trim its wrapper slashes
  * .why = the org is spliced into a path, so a non-literal renders as
- *        `[object Object]` and a wrapper slash yields `//ahbode/…` — an invalid
+ *        `[object Object]` and a wrapper slash yields `//surfco/…` — an invalid
  *        ssm name either way, which fails at the store far from the config line
  *        that caused it
  */
@@ -48,7 +48,7 @@ const asOrgSegment = (input: { value: unknown }): string => {
       source: where,
       declared: input.value,
       declaredType: typeof input.value,
-      hint: `${where} must hold a literal string, such as "ahbode". a placeholder is not filled here — the org is read before any supplier runs, so it cannot itself be supplied`,
+      hint: `${where} must hold a literal string, such as "surfco". a placeholder is not filled here — the org is read before any supplier runs, so it cannot itself be supplied`,
     });
 
   // the org is read BEFORE any supplier runs — it is what decides the path a
@@ -60,7 +60,7 @@ const asOrgSegment = (input: { value: unknown }): string => {
       hint: `${where} must hold a literal value, never a $.at() placeholder. the org is read before any supplier runs — it is what decides the path a supplier reads — so it cannot itself be supplied. declare the literal`,
     });
 
-  // strip wrapper slashes, so "/ahbode/" cannot derive "//ahbode/…". the
+  // strip wrapper slashes, so "/surfco/" cannot derive "//surfco/…". the
   // `.trim()` carries weight: `'   '` is the one malformed value `typeof`
   // cannot catch, and the empty-guard below is what names it
   const trimmed = input.value.replace(/^\/+/, '').replace(/\/+$/, '').trim();

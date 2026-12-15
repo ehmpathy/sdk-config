@@ -176,7 +176,7 @@ const asRepoSegment = (input: {
       ...locator,
       declared: input.value,
       declaredType: typeof input.value,
-      hint: `${where} must hold a literal string, such as "svc-raisefloor"`,
+      hint: `${where} must hold a literal string, such as "svc-surfschool"`,
     });
 
   // a placeholder can never be filled here — the repo is read BEFORE any

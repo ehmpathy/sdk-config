@@ -18,7 +18,7 @@
 #    `$.at(aws::param)` with an explicit path. either edit silently retires the
 #    clamp while every other test stays green.
 organization:
-  name: ahbode
+  name: surfco
 database:
   host: localhost
   port: 5432

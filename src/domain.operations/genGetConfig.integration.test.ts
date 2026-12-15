@@ -2036,7 +2036,7 @@ describe('genGetConfig', () => {
         //    legible WRONG one, pointed at the shared namespace this behavior
         //    exists to make unreachable.
         //
-        // ⛔ do NOT restate this as `not.toContain('/svc-notifications/test/…')`.
+        // ⛔ do NOT restate this as `not.toContain('/svc-reservations/test/…')`.
         //    it CANNOT pass: the un-namespaced path sits inside the org-scoped
         //    one as a plain text run, so the assertion fails whenever the code
         //    is CORRECT. that is the F4 trap — the same shape `org` inside
@@ -2087,7 +2087,7 @@ describe('genGetConfig', () => {
     //   (`rule.require.experience-catalog-evolution`, backward terminus).
     //
     // 🔴 sdk-config READS this field; it does not own or consume it. the 6
-    //    ahbode consumers wrote `organization` for their own schemas years
+    //    surfco consumers wrote `organization` for their own schemas years
     //    before this change, so what we take from it must also stay theirs.
     //
     // ⚠️ this is the one behavior no other test in the repo could catch: every

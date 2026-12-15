@@ -35,14 +35,14 @@ describe('asFilledConfig', () => {
         const result = await asFilledConfig({
           static: staticConfig,
           suppliers: [fakeParamSupplier],
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-x',
           choice: 'prod',
         });
         expect(result.filled).toMatchObject({
           database: {
             host: 'localhost',
-            password: 'param-value-for-/ahbode/svc-x/prod/database.password',
+            password: 'param-value-for-/surfco/svc-x/prod/database.password',
           },
         });
       });
@@ -64,16 +64,16 @@ describe('asFilledConfig', () => {
         const result = await asFilledConfig({
           static: staticConfig,
           suppliers: [fakeParamSupplier, fakeSecretSupplier],
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-x',
           choice: 'prod',
         });
         expect(result.filled).toMatchObject({
           database: {
-            password: 'param-value-for-/ahbode/svc-x/prod/database.password',
+            password: 'param-value-for-/surfco/svc-x/prod/database.password',
           },
           api: {
-            key: 'secret-value-for-/ahbode/svc-x/prod/api.key',
+            key: 'secret-value-for-/surfco/svc-x/prod/api.key',
           },
         });
       });
@@ -96,7 +96,7 @@ describe('asFilledConfig', () => {
         const result = await asFilledConfig({
           static: staticConfig,
           suppliers: [fakeSecretSupplier],
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-api',
           choice: 'test',
         });
@@ -105,7 +105,7 @@ describe('asFilledConfig', () => {
             stripe: {
               api: {
                 secretKey:
-                  'secret-value-for-/ahbode/svc-api/test/services.stripe.api.secretKey',
+                  'secret-value-for-/surfco/svc-api/test/services.stripe.api.secretKey',
               },
             },
           },
@@ -125,7 +125,7 @@ describe('asFilledConfig', () => {
           asFilledConfig({
             static: staticConfig,
             suppliers: [fakeParamSupplier],
-            org: 'ahbode',
+            org: 'surfco',
             repo: 'svc-x',
             choice: 'prod',
           }),
@@ -153,7 +153,7 @@ describe('asFilledConfig', () => {
         const result = await asFilledConfig({
           static: staticConfig,
           suppliers: [fakeParamSupplier],
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-x',
           choice: 'prod',
         });
@@ -182,7 +182,7 @@ describe('asFilledConfig', () => {
         asFilledConfig({
           static: staticConfig,
           suppliers: [deniedParamSupplier],
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-x',
           choice: 'prod',
         }),
@@ -225,7 +225,7 @@ describe('asFilledConfig', () => {
           asFilledConfig({
             static: staticConfig,
             suppliers: [brokenParamSupplier],
-            org: 'ahbode',
+            org: 'surfco',
             repo: 'svc-x',
             choice: 'prod',
           }),
@@ -259,7 +259,7 @@ describe('asFilledConfig', () => {
         asFilledConfig({
           static: staticConfig,
           suppliers: [deniedParamSupplier],
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-x',
           choice: 'prod',
         }),
@@ -301,7 +301,7 @@ describe('asFilledConfig', () => {
           expect(
             scene.omissions.map((omission) => omission.cause.message),
           ).toEqual([
-            expect.stringContaining('/ahbode/svc-x/prod/items.0.secret'),
+            expect.stringContaining('/surfco/svc-x/prod/items.0.secret'),
           ]);
         },
       );
@@ -320,7 +320,7 @@ describe('asFilledConfig', () => {
         const result = await asFilledConfig({
           static: staticConfig,
           suppliers: [fakeParamSupplier],
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-x',
           choice: 'prod',
         });

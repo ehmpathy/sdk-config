@@ -57,7 +57,7 @@ exports[`getOneRepo given: [case9] package.json declares a \`name\` of the wrong
   "path": "<cwd>/src/.test/assets/wrongkind-name-package/package.json",
   "declared": 42,
   "declaredType": "number",
-  "hint": "the \`name\` field in package.json must hold a literal string, such as \\"svc-raisefloor\\""
+  "hint": "the \`name\` field in package.json must hold a literal string, such as \\"svc-surfschool\\""
 }"
 `;
 

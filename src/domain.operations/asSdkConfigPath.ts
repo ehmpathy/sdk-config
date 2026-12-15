@@ -19,17 +19,17 @@ import type { SdkConfigUri } from '@/src/domain.objects/SdkConfigUri';
  * @example auto-derive
  * asSdkConfigPath({
  *   uri: { scheme: 'aws::param', explicitPath: null },
- *   org: 'ahbode',
+ *   org: 'surfco',
  *   repo: 'svc-x',
  *   choice: 'prod',
  *   keyPath: 'database.password',
  * })
- * // → '/ahbode/svc-x/prod/database.password'
+ * // → '/surfco/svc-x/prod/database.password'
  *
  * @example explicit path
  * asSdkConfigPath({
  *   uri: { scheme: 'aws::param', explicitPath: '/shared/db/pass' },
- *   org: 'ahbode',
+ *   org: 'surfco',
  *   repo: 'svc-x',
  *   choice: 'prod',
  *   keyPath: 'database.password',
