@@ -3,7 +3,7 @@
  * .why = the second segment of every auto-derived path. `getOneRepo` takes the
  *        config's `repository`, else `package.json`'s `name`
  *
- * @example 'svc-notifications'
+ * @example 'svc-reservations'
  * @example 'sdk-config'
  */
 export type RepoSlug = string;

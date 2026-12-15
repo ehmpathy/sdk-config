@@ -1,8 +1,9 @@
 import { BadRequestError } from 'helpful-errors';
 
+import type { RepoSlug } from '@/src/domain.objects/RepoSlug';
+
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { RepoSlug } from '../domain.objects/RepoSlug';
 import { isSdkConfigPlaceholder } from './isSdkConfigPlaceholder';
 
 /**
@@ -175,7 +176,7 @@ const asRepoSegment = (input: {
       ...locator,
       declared: input.value,
       declaredType: typeof input.value,
-      hint: `${where} must hold a literal string, such as "svc-raisefloor"`,
+      hint: `${where} must hold a literal string, such as "svc-surfschool"`,
     });
 
   // a placeholder can never be filled here — the repo is read BEFORE any

@@ -1,5 +1,11 @@
 ignorePatterns:
   - ".agent"
+  - .agent/.actors
+  - .agent/.cache
+  - .temp
+  - .claude
+  - .agent/repo=*
+  - "!.agent/repo=.this"
 ignores:
   # npm-alias devDep (npm:simple-in-memory-cache@0.4.2); depcheck maps its import to the real name, so it reads as unused
   - simple-in-memory-cache-v042
@@ -29,7 +35,11 @@ ignores:
   - rhachet-brains-anthropic
   - rhachet-brains-fireworksai
   - rhachet-brains-xai
-  - "@tsconfig/node-lts-strictest"
-  - core-js
-  - ts-jest
-  - ts-node
+  - "@/*"
+  - "@/.*"
+  - rhachet*
+  - declastruct-aws
+  - declastruct-unix-network
+  - test-fns
+  - type-fns
+  - yaml

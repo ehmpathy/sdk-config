@@ -1,0 +1,19 @@
+{
+  "key": "0dd84df7b596f472",
+  "kind": "update",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "sdk-config"
+  },
+  "exid": "24",
+  "title": "fix(deps): bump domain-objects pin to 0.34 past its require cycle",
+  "description": "# 🌙 dream: ehmpathy packages must bump the deps they pin to cycle-free versions\n\n- kind = reseed\n- owner = ehmpathy (one issue per parent repo, below)\n- caught 2026-11-21\n\n## .the cue that fired\n\n`test:lint:cycles` (dpdm, `exclude: []` per `rule.forbid.dpdm-exclude-change`) fails in a downstream consumer app with 21 require cycles, 0 in its own `src`. 9 sit in OLD copies of ehmpathy packages that ehmpathy parents pin, even at their latest release.\n\n## .the gap, precisely\n\n| parent (latest) | pins | cycle in the pinned copy |\n|---|---|---|\n| `@ehmpathy/as-command@1.0.5` | `bottleneck@2.19.5` | `lib/Bottleneck.js` ↔ `lib/Group.js` |\n| a react events package | `domain-objects@0.10.3`, `with-simple-caching@0.11.1` | `DomainObject` ↔ `hydrateNestedDomainObjects`; `withSimpleCachingAsync` → `withExtendableCaching` → `getCacheFromCacheOptionOrFromForKeyArgs` → `withExtendableCachingAsync` |\n| a browser storage package | `with-simple-caching@0.11.4`; via a cookie client: `domain-objects@0.10.4` | same two |\n| `sdk-aws-lambda@0.8.1` | `with-simple-cache@0.15.3`, `simple-in-memory-cache@0.4.0` (→ `@ehmpathy/uni-time@1.10.0` → `helpful-errors@1.5.3`) | `withExtendableCache` ↔ `getCacheFromCacheChoiceOrFromForKeyArgs`; `HelpfulError` ↔ `withHelpfulError` |\n| `sdk-config@0.4.0`, `simple-in-memory-cache@0.5.1` | `domain-objects@0.31.9` | `DomainObject` ↔ `hydrateNestedDomainObjects` ↔ `isOfDomainObject` |\n\nthe cycles are fixed upstream already: `domain-objects@0.34.0` and `helpful-errors@1.7.x` report clean under the same dpdm run.\n\n## .the shape of the fix\n\n- each parent bumps its pin to the cycle-free release (`domain-objects@0.34.x`, `helpful-errors@1.7.x`, the cycle-free `with-simple-cache` / `with-simple-caching`), and adapts to any api rename (`DomainValueObject` → `DomainLiteral`)\n- `as-command` replaces `bottleneck` with a cycle-free limiter (e.g. `p-limit@3`, commonjs)\n- each parent adds `test:lint:cycles` with `exclude: []`, so a regress is caught at the source\n\n## .why it is not done in this round\n\nthe pins live in other repos. a consumer `overrides` would hand the old parents an api they predate (a runtime break no static check sees), and an exclude is forbidden.\n\n## .found in\n\na downstream consumer app, on its package-upgrade branch",
+  "status": null,
+  "via": "gh.issues",
+  "auth": "as-human",
+  "idem": "upsert",
+  "heldSeq": 2,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "24"
+}

@@ -36,7 +36,7 @@ describe('isSdkConfigPlaceholder', () => {
   given('[case2] a literal value', () => {
     when('[t0] it is a plain org slug', () => {
       then('it is not a placeholder', () => {
-        expect(isSdkConfigPlaceholder({ value: 'ahbode' })).toEqual(false);
+        expect(isSdkConfigPlaceholder({ value: 'surfco' })).toEqual(false);
       });
     });
 

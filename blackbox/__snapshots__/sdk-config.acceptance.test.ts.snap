@@ -192,10 +192,10 @@ exports[`sdk-config given: [case15] a MALFORMED organization refuses to boot whe
 {
   "source": "the \`organization\` field declared in the config",
   "declared": {
-    "name": "ahbode"
+    "name": "surfco"
   },
   "declaredType": "object",
-  "hint": "the \`organization\` field declared in the config must hold a literal string, such as \\"ahbode\\". a placeholder is not filled here — the org is read before any supplier runs, so it cannot itself be supplied"
+  "hint": "the \`organization\` field declared in the config must hold a literal string, such as \\"surfco\\". a placeholder is not filled here — the org is read before any supplier runs, so it cannot itself be supplied"
 }"
 `;
 

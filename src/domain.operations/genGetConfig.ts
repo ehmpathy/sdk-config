@@ -2,9 +2,10 @@ import { BadRequestError } from 'helpful-errors';
 import { type SimpleCacheSync, withSimpleCache } from 'with-simple-cache';
 import type { z } from 'zod';
 
-import type { SdkConfigEnvironment } from '../domain.objects/SdkConfigEnvironment';
-import type { SdkConfigSupplier } from '../domain.objects/SdkConfigSupplier';
-import type { SupplyTolerance } from '../domain.objects/SupplyTolerance';
+import type { SdkConfigEnvironment } from '@/src/domain.objects/SdkConfigEnvironment';
+import type { SdkConfigSupplier } from '@/src/domain.objects/SdkConfigSupplier';
+import type { SupplyTolerance } from '@/src/domain.objects/SupplyTolerance';
+
 import { asFilledConfig } from './asFilledConfig';
 import { asStaticConfig } from './asStaticConfig';
 import { getAllBlockedSupplies } from './getAllBlockedSupplies';

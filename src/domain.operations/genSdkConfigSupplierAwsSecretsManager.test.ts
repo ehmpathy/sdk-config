@@ -8,7 +8,8 @@ import { given, then, useBeforeAll, when } from 'test-fns';
 import {
   SupplyAbsentError,
   SupplyDeniedError,
-} from '../domain.objects/SupplyError';
+} from '@/src/domain.objects/SupplyError';
+
 import { genSdkConfigSupplierAwsSecretsManager } from './genSdkConfigSupplierAwsSecretsManager';
 
 // .note = these are UNIT tests of the retry/classify wrapper logic. per

@@ -15,17 +15,17 @@
 // domain objects
 // the two path-segment slugs, so a consumer can name what it holds over a bare
 // `string`: `/{OrgSlug}/{RepoSlug}/{EnvironmentConfigSlug}/{keyPath}`
-export type { OrgSlug } from '../domain.objects/OrgSlug';
-export type { RepoSlug } from '../domain.objects/RepoSlug';
-export { SdkConfigEnvironment } from '../domain.objects/SdkConfigEnvironment';
-export type { SdkConfigSupplier } from '../domain.objects/SdkConfigSupplier';
+export type { OrgSlug } from '@/src/domain.objects/OrgSlug';
+export type { RepoSlug } from '@/src/domain.objects/RepoSlug';
+export { SdkConfigEnvironment } from '@/src/domain.objects/SdkConfigEnvironment';
+export type { SdkConfigSupplier } from '@/src/domain.objects/SdkConfigSupplier';
 // tolerable supply errors — a custom supplier throws these so fill can tolerate
 // an absent/denied value when the schema marks the field optional/nullable
 export {
   SupplyAbsentError,
   SupplyDeniedError,
   SupplyError,
-} from '../domain.objects/SupplyError';
+} from '@/src/domain.objects/SupplyError';
 // diagnostic shapes for the optional-key feature. a required-denied throw carries
 // `blockers: SupplyTolerance<'block'>[]` — exported so a consumer can branch on a
 // block's `reason` ('denied' vs 'absent') and read `key.path` with a type. the
@@ -34,13 +34,13 @@ export {
 export type {
   SupplyOmission,
   SupplyReason,
-} from '../domain.objects/SupplyOmission';
+} from '@/src/domain.objects/SupplyOmission';
 export type {
   SupplyTolerance,
   SupplyVerdict,
-} from '../domain.objects/SupplyTolerance';
+} from '@/src/domain.objects/SupplyTolerance';
 // main factory
-export { genGetConfig } from '../domain.operations/genGetConfig';
+export { genGetConfig } from '@/src/domain.operations/genGetConfig';
 // supplier factories
-export { genSdkConfigSupplierAwsParameterStore } from '../domain.operations/genSdkConfigSupplierAwsParameterStore';
-export { genSdkConfigSupplierAwsSecretsManager } from '../domain.operations/genSdkConfigSupplierAwsSecretsManager';
+export { genSdkConfigSupplierAwsParameterStore } from '@/src/domain.operations/genSdkConfigSupplierAwsParameterStore';
+export { genSdkConfigSupplierAwsSecretsManager } from '@/src/domain.operations/genSdkConfigSupplierAwsSecretsManager';

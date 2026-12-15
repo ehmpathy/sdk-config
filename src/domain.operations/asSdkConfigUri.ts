@@ -1,6 +1,6 @@
 import { BadRequestError } from 'helpful-errors';
 
-import { SdkConfigUri } from '../domain.objects/SdkConfigUri';
+import { SdkConfigUri } from '@/src/domain.objects/SdkConfigUri';
 
 /**
  * .what = parse $.at() string to SdkConfigUri

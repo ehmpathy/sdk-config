@@ -8,7 +8,7 @@ exports[`asSdkConfigPath given: [case3] empty keyPath with auto-derive when: [t0
     "scheme": "aws::param",
     "explicitPath": null
   },
-  "org": "ahbode",
+  "org": "surfco",
   "repo": "svc-x",
   "choice": "prod",
   "hint": "keyPath is required for auto-derived paths"

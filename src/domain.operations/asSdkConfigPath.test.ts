@@ -1,7 +1,8 @@
 import { BadRequestError, getError } from 'helpful-errors';
 import { given, then, when } from 'test-fns';
 
-import { SdkConfigUri } from '../domain.objects/SdkConfigUri';
+import { SdkConfigUri } from '@/src/domain.objects/SdkConfigUri';
+
 import { asSdkConfigPath } from './asSdkConfigPath';
 
 describe('asSdkConfigPath', () => {
@@ -12,12 +13,12 @@ describe('asSdkConfigPath', () => {
       then('returns /{org}/{repo}/{choice}/{keyPath}', () => {
         const result = asSdkConfigPath({
           uri,
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-x',
           choice: 'prod',
           keyPath: 'database.password',
         });
-        expect(result).toEqual('/ahbode/svc-x/prod/database.password');
+        expect(result).toEqual('/surfco/svc-x/prod/database.password');
       });
 
       then('the derived path carries FOUR segments, always', () => {
@@ -26,7 +27,7 @@ describe('asSdkConfigPath', () => {
         //         only the arity says which one you got.
         const result = asSdkConfigPath({
           uri,
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-x',
           choice: 'prod',
           keyPath: 'database.password',
@@ -37,12 +38,12 @@ describe('asSdkConfigPath', () => {
       then('the org LEADS the path, over trails the repo', () => {
         const result = asSdkConfigPath({
           uri,
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-x',
           choice: 'prod',
           keyPath: 'database.password',
         });
-        expect(result.startsWith('/ahbode/')).toEqual(true);
+        expect(result.startsWith('/surfco/')).toEqual(true);
       });
     });
   });
@@ -57,7 +58,7 @@ describe('asSdkConfigPath', () => {
       then('returns explicit path directly', () => {
         const result = asSdkConfigPath({
           uri,
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-x',
           choice: 'prod',
           keyPath: 'database.password',
@@ -71,12 +72,12 @@ describe('asSdkConfigPath', () => {
         //         regression that breaks every extant repo.
         const result = asSdkConfigPath({
           uri,
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-x',
           choice: 'prod',
           keyPath: 'database.password',
         });
-        expect(result).not.toContain('ahbode');
+        expect(result).not.toContain('surfco');
       });
     });
   });
@@ -89,7 +90,7 @@ describe('asSdkConfigPath', () => {
         const error = await getError(async () =>
           asSdkConfigPath({
             uri,
-            org: 'ahbode',
+            org: 'surfco',
             repo: 'svc-x',
             choice: 'prod',
             keyPath: '',
@@ -107,13 +108,13 @@ describe('asSdkConfigPath', () => {
           const error = await getError(async () =>
             asSdkConfigPath({
               uri,
-              org: 'ahbode',
+              org: 'surfco',
               repo: 'svc-x',
               choice: 'prod',
               keyPath: '',
             }),
           );
-          expect(error.message).toContain('ahbode');
+          expect(error.message).toContain('surfco');
 
           // .note = a `toContain` cannot catch a drift in the words themselves,
           //         and this message is exactly what the diff claims is "legible
@@ -133,13 +134,13 @@ describe('asSdkConfigPath', () => {
       then('preserves dots in keyPath', () => {
         const result = asSdkConfigPath({
           uri,
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-api',
           choice: 'test',
           keyPath: 'services.stripe.api.secretKey',
         });
         expect(result).toEqual(
-          '/ahbode/svc-api/test/services.stripe.api.secretKey',
+          '/surfco/svc-api/test/services.stripe.api.secretKey',
         );
       });
 
@@ -151,7 +152,7 @@ describe('asSdkConfigPath', () => {
           //         `if` in this operation, and the wish never asked for one.
           const result = asSdkConfigPath({
             uri,
-            org: 'ahbode',
+            org: 'surfco',
             repo: 'svc-api',
             choice: 'test',
             keyPath: 'services.stripe.api.secretKey',
@@ -169,12 +170,12 @@ describe('asSdkConfigPath', () => {
       then('includes test in path', () => {
         const result = asSdkConfigPath({
           uri,
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-x',
           choice: 'test',
           keyPath: 'db.host',
         });
-        expect(result).toEqual('/ahbode/svc-x/test/db.host');
+        expect(result).toEqual('/surfco/svc-x/test/db.host');
       });
     });
 
@@ -182,12 +183,12 @@ describe('asSdkConfigPath', () => {
       then('includes prep in path', () => {
         const result = asSdkConfigPath({
           uri,
-          org: 'ahbode',
+          org: 'surfco',
           repo: 'svc-x',
           choice: 'prep',
           keyPath: 'db.host',
         });
-        expect(result).toEqual('/ahbode/svc-x/prep/db.host');
+        expect(result).toEqual('/surfco/svc-x/prep/db.host');
       });
     });
   });
@@ -206,17 +207,17 @@ describe('asSdkConfigPath', () => {
         //         they differ, and where each landed — so a re-derive per block
         //         would restate the setup rather than widen the coverage
         //         (`rule.forbid.redundant-expensive-operations`).
-        const ahbode = asSdkConfigPath({
+        const surfco = asSdkConfigPath({
           uri,
-          org: 'ahbode',
-          repo: 'svc-notifications',
+          org: 'surfco',
+          repo: 'svc-reservations',
           choice: 'prod',
           keyPath: 'database.password',
         });
         const acme = asSdkConfigPath({
           uri,
           org: 'acme',
-          repo: 'svc-notifications',
+          repo: 'svc-reservations',
           choice: 'prod',
           keyPath: 'database.password',
         });
@@ -225,16 +226,14 @@ describe('asSdkConfigPath', () => {
           // .note = this is the whole motive, in one assertion. before the org
           //         segment these two were byte-identical, and the second repo
           //         read the first repo's secret.
-          expect(ahbode).not.toEqual(acme);
+          expect(surfco).not.toEqual(acme);
         });
 
         then('and each is namespaced under its own org', () => {
-          expect(ahbode).toEqual(
-            '/ahbode/svc-notifications/prod/database.password',
+          expect(surfco).toEqual(
+            '/surfco/svc-reservations/prod/database.password',
           );
-          expect(acme).toEqual(
-            '/acme/svc-notifications/prod/database.password',
-          );
+          expect(acme).toEqual('/acme/svc-reservations/prod/database.password');
         });
       });
     },
@@ -298,8 +297,8 @@ describe('asSdkConfigPath', () => {
       // derived once; both assertions below grade the same string
       const result = asSdkConfigPath({
         uri,
-        org: 'ahbode',
-        repo: 'ahbode/svc-x',
+        org: 'surfco',
+        repo: 'surfco/svc-x',
         choice: 'prod',
         keyPath: 'database.password',
       });
@@ -308,14 +307,14 @@ describe('asSdkConfigPath', () => {
         // 🔴 the vision's own edgecase row, and it asks for the ABSENCE of code:
         //    *"sdk-config cannot tell an org-doctored `repo` from a real
         //    one, so it does not try."* a repo could reach the target shape
-        //    before this behavior with `repo: 'ahbode/svc-x'`; the
+        //    before this behavior with `repo: 'surfco/svc-x'`; the
         //    documented adoption step is to DROP that hack, never for us to
         //    detect it.
         //
         // ⚠️ this clamp guards a refusal, so it goes red on an ADDITION: any
         //    later "strip a duplicate org" guard — which reads as a kindness
         //    and is a silent re-point of somebody's path — fails here.
-        expect(result).toEqual('/ahbode/ahbode/svc-x/prod/database.password');
+        expect(result).toEqual('/surfco/surfco/svc-x/prod/database.password');
       });
 
       then('so the segment count exceeds four, which is the tell', () => {

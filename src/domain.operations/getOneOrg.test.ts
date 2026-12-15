@@ -8,8 +8,8 @@ describe('getOneOrg', () => {
     when('[t0] it is a plain literal', () => {
       then('it reads the declared field', () => {
         expect(
-          getOneOrg({ static: { organization: 'ahbode', database: {} } }),
-        ).toEqual('ahbode');
+          getOneOrg({ static: { organization: 'surfco', database: {} } }),
+        ).toEqual('surfco');
       });
     });
 
@@ -79,7 +79,7 @@ describe('getOneOrg', () => {
     when('[t0] it is an object', () => {
       then('it throws', async () => {
         const error = await getError(async () =>
-          getOneOrg({ static: { organization: { name: 'ahbode' } } }),
+          getOneOrg({ static: { organization: { name: 'surfco' } } }),
         );
         expect(error).toBeInstanceOf(BadRequestError);
         expect(error.message).toContain('literal string');
@@ -97,7 +97,7 @@ describe('getOneOrg', () => {
         //         must name the `organization` field outright rather than a
         //         bare `org`, which occurs inside it and points nowhere.
         const error = await getError(async () =>
-          getOneOrg({ static: { organization: { name: 'ahbode' } } }),
+          getOneOrg({ static: { organization: { name: 'surfco' } } }),
         );
         expect(error.message).toContain('`organization` field');
         expect(error.message).toContain('declared in the config');
@@ -185,16 +185,16 @@ describe('getOneOrg', () => {
   given('[case4] the declared organization carries wrapper slashes', () => {
     when('[t0] it is wrapped on both sides', () => {
       then('they are trimmed — a double slash is an invalid ssm name', () => {
-        expect(getOneOrg({ static: { organization: '/ahbode/' } })).toEqual(
-          'ahbode',
+        expect(getOneOrg({ static: { organization: '/surfco/' } })).toEqual(
+          'surfco',
         );
       });
     });
 
     when('[t1] it holds an INNER slash', () => {
       then('the inner slash survives — the author meant two segments', () => {
-        expect(getOneOrg({ static: { organization: 'ahbode/team' } })).toEqual(
-          'ahbode/team',
+        expect(getOneOrg({ static: { organization: 'surfco/team' } })).toEqual(
+          'surfco/team',
         );
       });
     });
@@ -212,8 +212,8 @@ describe('getOneOrg', () => {
         //
         // ⇒ so the strip carries weight, and this case says so in a form a
         //   later author cannot delete by accident.
-        expect(getOneOrg({ static: { organization: '  ahbode  ' } })).toEqual(
-          'ahbode',
+        expect(getOneOrg({ static: { organization: '  surfco  ' } })).toEqual(
+          'surfco',
         );
       });
 

@@ -5,11 +5,12 @@ import {
 } from '@aws-sdk/client-ssm';
 import { BadRequestError, MalfunctionError } from 'helpful-errors';
 
-import type { SdkConfigSupplier } from '../domain.objects/SdkConfigSupplier';
+import type { SdkConfigSupplier } from '@/src/domain.objects/SdkConfigSupplier';
 import {
   SupplyAbsentError,
   SupplyDeniedError,
-} from '../domain.objects/SupplyError';
+} from '@/src/domain.objects/SupplyError';
+
 import { isAccessDeniedError } from './isAccessDeniedError';
 
 /**

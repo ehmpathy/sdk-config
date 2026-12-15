@@ -1,11 +1,15 @@
 import { BadRequestError, UnexpectedCodePathError } from 'helpful-errors';
 import type { EnvironmentConfigSlug } from 'sdk-environment';
 
-import type { OrgSlug } from '../domain.objects/OrgSlug';
-import type { RepoSlug } from '../domain.objects/RepoSlug';
-import type { SdkConfigSupplier } from '../domain.objects/SdkConfigSupplier';
-import { SupplyDeniedError, SupplyError } from '../domain.objects/SupplyError';
-import type { SupplyOmission } from '../domain.objects/SupplyOmission';
+import type { OrgSlug } from '@/src/domain.objects/OrgSlug';
+import type { RepoSlug } from '@/src/domain.objects/RepoSlug';
+import type { SdkConfigSupplier } from '@/src/domain.objects/SdkConfigSupplier';
+import {
+  SupplyDeniedError,
+  SupplyError,
+} from '@/src/domain.objects/SupplyError';
+import type { SupplyOmission } from '@/src/domain.objects/SupplyOmission';
+
 import { asSdkConfigPath } from './asSdkConfigPath';
 import { asSdkConfigUri } from './asSdkConfigUri';
 import { isRecord } from './isRecord';

@@ -1,16 +1,14 @@
 import {
+  CreateSecretCommand,
+  SecretsManagerClient,
+} from '@aws-sdk/client-secrets-manager';
+import {
   DeleteParameterCommand,
   PutParameterCommand,
   SSMClient,
 } from '@aws-sdk/client-ssm';
-import {
-  CreateSecretCommand,
-  DeleteSecretCommand,
-  SecretsManagerClient,
-} from '@aws-sdk/client-secrets-manager';
-import { join } from 'path';
-
 import { BadRequestError, ConstraintError, getError } from 'helpful-errors';
+import { join } from 'path';
 import { createCache as createInMemoryCache } from 'simple-in-memory-cache';
 import { createCache as createInMemoryCacheV042 } from 'simple-in-memory-cache-v042';
 import { given, then, useBeforeAll, when } from 'test-fns';
@@ -23,12 +21,12 @@ import {
   genSdkConfigSupplierAwsSecretsManager,
   type OrgSlug,
   type RepoSlug,
-  type SdkConfigSupplier,
   SdkConfigEnvironment,
+  type SdkConfigSupplier,
   SupplyAbsentError,
   SupplyDeniedError,
   SupplyError,
-} from '@src/contract/sdk';
+} from '@/src/contract/sdk';
 
 const TEST_CONFIG_DIR = join(__dirname, '../src/.test/assets/config');
 
@@ -40,7 +38,7 @@ const TEST_CONFIG_DIR = join(__dirname, '../src/.test/assets/config');
  *        `src/contract/sdk.ts` and every other test stays green.
  *
  * .note = it sits in BLACKBOX deliberately, over the in-repo acceptance suite.
- *         this file imports `@src/contract/sdk`, the package entrypoint (`main`), so the clamp
+ *         this file imports `@/src/contract/sdk`, the package entrypoint (`main`), so the clamp
  *         grades what a consumer actually receives — a type that fails to
  *         survive the build into the published `.d.ts` breaks HERE and nowhere
  *         else.
@@ -81,8 +79,12 @@ describe('sdk-config', () => {
   // real AWS clients and suppliers
   const ssmClient = new SSMClient({ region: 'us-east-1' });
   const secretsClient = new SecretsManagerClient({ region: 'us-east-1' });
-  const paramSupplier = genSdkConfigSupplierAwsParameterStore({ client: ssmClient });
-  const secretSupplier = genSdkConfigSupplierAwsSecretsManager({ client: secretsClient });
+  const paramSupplier = genSdkConfigSupplierAwsParameterStore({
+    client: ssmClient,
+  });
+  const secretSupplier = genSdkConfigSupplierAwsSecretsManager({
+    client: secretsClient,
+  });
 
   // unique test values to verify real resolution
   const testUuid = getUuid();
@@ -108,49 +110,70 @@ describe('sdk-config', () => {
   beforeAll(async () => {
     // create SSM params
     await Promise.all([
-      ssmClient.send(new PutParameterCommand({
-        Name: testPaths.paramTestAcceptance,
-        Value: testParamValue,
-        Type: 'String',
-        Overwrite: true,
-      })),
-      ssmClient.send(new PutParameterCommand({
-        Name: testPaths.paramPrepAcceptance,
-        Value: testParamValue,
-        Type: 'String',
-        Overwrite: true,
-      })),
-      ssmClient.send(new PutParameterCommand({
-        Name: testPaths.paramProdAcceptance,
-        Value: testParamValue,
-        Type: 'String',
-        Overwrite: true,
-      })),
+      ssmClient.send(
+        new PutParameterCommand({
+          Name: testPaths.paramTestAcceptance,
+          Value: testParamValue,
+          Type: 'String',
+          Overwrite: true,
+        }),
+      ),
+      ssmClient.send(
+        new PutParameterCommand({
+          Name: testPaths.paramPrepAcceptance,
+          Value: testParamValue,
+          Type: 'String',
+          Overwrite: true,
+        }),
+      ),
+      ssmClient.send(
+        new PutParameterCommand({
+          Name: testPaths.paramProdAcceptance,
+          Value: testParamValue,
+          Type: 'String',
+          Overwrite: true,
+        }),
+      ),
     ]);
 
     // create Secrets (need try-catch for create-or-read pattern)
-    for (const secretPath of [testPaths.secretShared, testPaths.secretProdAcceptance]) {
+    for (const secretPath of [
+      testPaths.secretShared,
+      testPaths.secretProdAcceptance,
+    ]) {
       try {
-        await secretsClient.send(new CreateSecretCommand({
-          Name: secretPath,
-          SecretString: testSecretValue,
-        }));
+        await secretsClient.send(
+          new CreateSecretCommand({
+            Name: secretPath,
+            SecretString: testSecretValue,
+          }),
+        );
       } catch (error) {
         if (!(error instanceof Error)) throw error;
         if (error.name === 'ResourceExistsException') {
           // secret exists, read its current value (IAM may not allow write)
-          const { GetSecretValueCommand } = await import('@aws-sdk/client-secrets-manager');
-          const response = await secretsClient.send(new GetSecretValueCommand({
-            SecretId: secretPath,
-          }));
+          const { GetSecretValueCommand } = await import(
+            '@aws-sdk/client-secrets-manager'
+          );
+          const response = await secretsClient.send(
+            new GetSecretValueCommand({
+              SecretId: secretPath,
+            }),
+          );
           testSecretValue = response.SecretString ?? '';
-        } else if (error.name === 'InvalidRequestException' && error.message.includes('scheduled for deletion')) {
+        } else if (
+          error.name === 'InvalidRequestException' &&
+          error.message.includes('scheduled for deletion')
+        ) {
           // secret was scheduled for deletion by a prior test run
           // wait a few minutes for AWS to complete the delete, then re-run tests
-          throw new ConstraintError(`secret ${secretPath} is scheduled for deletion`, {
-            hint: 'wait a few minutes for AWS to complete the delete, then re-run tests',
-            cause: error,
-          });
+          throw new ConstraintError(
+            `secret ${secretPath} is scheduled for deletion`,
+            {
+              hint: 'wait a few minutes for AWS to complete the delete, then re-run tests',
+              cause: error,
+            },
+          );
         } else {
           throw error;
         }
@@ -162,11 +185,19 @@ describe('sdk-config', () => {
   // .note = secrets are NOT deleted to avoid "scheduled for deletion" conflicts
   //         between test files. secrets are overwritten on subsequent runs.
   afterAll(async () => {
-    await Promise.all([
-      ssmClient.send(new DeleteParameterCommand({ Name: testPaths.paramTestAcceptance })),
-      ssmClient.send(new DeleteParameterCommand({ Name: testPaths.paramPrepAcceptance })),
-      ssmClient.send(new DeleteParameterCommand({ Name: testPaths.paramProdAcceptance })),
-    ].map(p => p.catch(() => {}))); // ignore errors on cleanup
+    await Promise.all(
+      [
+        ssmClient.send(
+          new DeleteParameterCommand({ Name: testPaths.paramTestAcceptance }),
+        ),
+        ssmClient.send(
+          new DeleteParameterCommand({ Name: testPaths.paramPrepAcceptance }),
+        ),
+        ssmClient.send(
+          new DeleteParameterCommand({ Name: testPaths.paramProdAcceptance }),
+        ),
+      ].map((p) => p.catch(() => {})),
+    ); // ignore errors on cleanup
   });
 
   const testSchema = z.object({
@@ -263,7 +294,8 @@ describe('sdk-config', () => {
       statics: `${TEST_CONFIG_DIR}/*.yml`,
       cache: createCache(),
       suppliers: [paramSupplier, secretSupplier],
-      environment: testEnv,    });
+      environment: testEnv,
+    });
 
     when('[t0] getConfig.static() is called', () => {
       then('raw config with placeholders matches snapshot', () => {
@@ -304,7 +336,8 @@ describe('sdk-config', () => {
       statics: `${TEST_CONFIG_DIR}/*.yml`,
       cache: createCache(),
       suppliers: [paramSupplier, secretSupplier],
-      environment: testEnv,    });
+      environment: testEnv,
+    });
 
     when('[t0] getConfig() is called', () => {
       then('error message matches snapshot', async () => {
@@ -326,7 +359,8 @@ describe('sdk-config', () => {
       statics: `${TEST_CONFIG_DIR}/*.yml`,
       cache: createCache(),
       suppliers: [], // no suppliers registered
-      environment: testEnv,    });
+      environment: testEnv,
+    });
 
     when('[t0] getConfig() is called', () => {
       then('error message matches snapshot', async () => {
@@ -358,7 +392,8 @@ describe('sdk-config', () => {
       statics: `${TEST_CONFIG_DIR}/*.json5`,
       cache: createCache(),
       suppliers: [paramSupplier, secretSupplier],
-      environment: prodCloudEnv,    });
+      environment: prodCloudEnv,
+    });
 
     when('[t0] getConfig() is called', () => {
       // .what = a SPY, never a mock — `jest.spyOn` with NO `mockImplementation`,
@@ -423,7 +458,8 @@ describe('sdk-config', () => {
       statics: `${TEST_CONFIG_DIR}/*.yml`,
       cache: createCache(),
       suppliers: [paramSupplier, secretSupplier],
-      environment: prepEnv,    });
+      environment: prepEnv,
+    });
 
     when('[t0] getConfig() is called', () => {
       then('error is thrown like test environment', async () => {
@@ -446,7 +482,8 @@ describe('sdk-config', () => {
       statics: `${TEST_CONFIG_DIR}/*.nonexistent`,
       cache: createCache(),
       suppliers: [paramSupplier, secretSupplier],
-      environment: testEnv,    });
+      environment: testEnv,
+    });
 
     // .note = the message echoes the caller's `statics` glob (an absolute
     //         __dirname-derived path). we redact the repo-root prefix (process.cwd())
@@ -486,7 +523,8 @@ describe('sdk-config', () => {
       statics: `${TEST_CONFIG_DIR}/*.yml`,
       cache: createCache(),
       suppliers: [paramSupplier, secretSupplier],
-      environment: unknownConfigEnv,    });
+      environment: unknownConfigEnv,
+    });
 
     // .note = the message lists the discovered config `files` as absolute
     //         __dirname-derived paths. we redact the repo-root prefix (process.cwd())
@@ -547,7 +585,8 @@ describe('sdk-config', () => {
       statics: `${TEST_CONFIG_DIR}/*.yml`,
       cache: createCache(),
       suppliers: [paramSupplier, deniedSecretSupplier],
-      environment: testEnv,    });
+      environment: testEnv,
+    });
 
     when('[t0] getConfig() is called', () => {
       const result = useBeforeAll(async () => getConfig());
@@ -580,7 +619,8 @@ describe('sdk-config', () => {
       statics: `${TEST_CONFIG_DIR}/*.yml`,
       cache: createCache(),
       suppliers: [paramSupplier, absentSecretSupplier],
-      environment: testEnv,    });
+      environment: testEnv,
+    });
 
     when('[t0] getConfig() is called', () => {
       const result = useBeforeAll(async () => getConfig());
@@ -610,7 +650,8 @@ describe('sdk-config', () => {
       statics: `${TEST_CONFIG_DIR}/*.yml`,
       cache: createCache(),
       suppliers: [paramSupplier, deniedSecretSupplier],
-      environment: testEnv,    });
+      environment: testEnv,
+    });
 
     when('[t0] getConfig() is called', () => {
       const scene = useBeforeAll(async () => ({
@@ -673,7 +714,8 @@ describe('sdk-config', () => {
       statics: `${TEST_CONFIG_DIR}/*.yml`,
       cache: createCache(),
       suppliers: [notedParamSupplier, absentSecretSupplier],
-      environment: testEnv,    });
+      environment: testEnv,
+    });
 
     when('[t0] getConfig() is called with no org argument', () => {
       const result = useBeforeAll(async () => getConfig());
@@ -780,7 +822,8 @@ describe('sdk-config', () => {
       statics: `${TEST_CONFIG_NOORG_DIR}/*.yml`,
       cache: createCache(),
       suppliers: [notedParamSupplier, secretSupplier],
-      environment: testEnv,    });
+      environment: testEnv,
+    });
 
     when('[t0] getConfig() is called', () => {
       // 🔴 the act is captured HERE, over inside the first `then` — `r7 nitpick.1`,
@@ -936,7 +979,8 @@ describe('sdk-config', () => {
       statics: `${TEST_CONFIG_BADORG_DIR}/*.yml`,
       cache: createCache(),
       suppliers: [notedParamSupplier, secretSupplier],
-      environment: testEnv,    });
+      environment: testEnv,
+    });
 
     when('[t0] getConfig() is called', () => {
       // the act is captured here, never in a `then` — see `[case14] [t0]` for
@@ -1045,7 +1089,8 @@ describe('sdk-config', () => {
           },
           secretSupplier,
         ],
-        environment: testEnv,      });
+        environment: testEnv,
+      });
 
     when('[t1] the organization is a MAP, not a literal', () => {
       const pathsNonLiteral: string[] = [];
@@ -1121,79 +1166,87 @@ describe('sdk-config', () => {
     });
   });
 
-  given('[case16] an adopter on simple-in-memory-cache 0.4.2, real AWS suppliers', () => {
-    const testEnv = new SdkConfigEnvironment({
-      config: 'test',
-      server: 'local@unix',
-    });
-
-    // a spy in front of the real ssm supplier — it notes each path, then delegates.
-    // .note = a spy, never a mock — it delegates (rule.forbid.acceptance.mocks).
-    const pathsSupplied: string[] = [];
-    const notedParamSupplier: SdkConfigSupplier = {
-      scheme: 'aws::param',
-      supply: async ({ path }) => {
-        pathsSupplied.push(path);
-        return paramSupplier.supply({ path });
-      },
-    };
-
-    // 0.4.2 is the oldest simple-in-memory-cache release on iso-time
-    const getConfig = genGetConfig({
-      schema: testSchema,
-      statics: `${TEST_CONFIG_DIR}/*.yml`,
-      cache: createInMemoryCacheV042({ expiration: { minutes: 5 } }),
-      suppliers: [notedParamSupplier, secretSupplier],
-      environment: testEnv,
-    });
-
-    when('[t0] getConfig() is called', () => {
-      const scene = useBeforeAll(async () => ({
-        config: await getConfig(),
-        countAfterFill: pathsSupplied.length,
-      }));
-
-      then('the config fills from real SSM and Secrets Manager', () => {
-        expect(scene.config.database.password).toEqual(testParamValue);
-        expect(scene.config.api.key).toEqual(testSecretValue);
-        expect(scene.countAfterFill).toBeGreaterThan(0);
+  given(
+    '[case16] an adopter on simple-in-memory-cache 0.4.2, real AWS suppliers',
+    () => {
+      const testEnv = new SdkConfigEnvironment({
+        config: 'test',
+        server: 'local@unix',
       });
 
-      then('the filled shape is pinned, masked', () => {
-        expect(scene.config).toMatchSnapshot({
-          api: { key: expect.any(String) },
-          database: { password: expect.any(String) },
+      // a spy in front of the real ssm supplier — it notes each path, then delegates.
+      // .note = a spy, never a mock — it delegates (rule.forbid.acceptance.mocks).
+      const pathsSupplied: string[] = [];
+      const notedParamSupplier: SdkConfigSupplier = {
+        scheme: 'aws::param',
+        supply: async ({ path }) => {
+          pathsSupplied.push(path);
+          return paramSupplier.supply({ path });
+        },
+      };
+
+      // 0.4.2 is the oldest simple-in-memory-cache release on iso-time
+      const getConfig = genGetConfig({
+        schema: testSchema,
+        statics: `${TEST_CONFIG_DIR}/*.yml`,
+        cache: createInMemoryCacheV042({ expiration: { minutes: 5 } }),
+        suppliers: [notedParamSupplier, secretSupplier],
+        environment: testEnv,
+      });
+
+      when('[t0] getConfig() is called', () => {
+        const scene = useBeforeAll(async () => ({
+          config: await getConfig(),
+          countAfterFill: pathsSupplied.length,
+        }));
+
+        then('the config fills from real SSM and Secrets Manager', () => {
+          expect(scene.config.database.password).toEqual(testParamValue);
+          expect(scene.config.api.key).toEqual(testSecretValue);
+          expect(scene.countAfterFill).toBeGreaterThan(0);
+        });
+
+        then('the filled shape is pinned, masked', () => {
+          expect(scene.config).toMatchSnapshot({
+            api: { key: expect.any(String) },
+            database: { password: expect.any(String) },
+          });
         });
       });
-    });
 
-    when('[t1] getConfig() is called on a warm cache', () => {
-      // warm the cache here too, so [t1] stands alone on a narrowed run (a hit if [t0] ran)
-      const scene = useBeforeAll(async () => {
-        const configWarm = await getConfig();
-        const pathsAfterFill = [...pathsSupplied];
-        const config = await getConfig();
-        return { configWarm, config, pathsAfterFill, pathsAfterHit: [...pathsSupplied] };
-      });
+      when('[t1] getConfig() is called on a warm cache', () => {
+        // warm the cache here too, so [t1] stands alone on a narrowed run (a hit if [t0] ran)
+        const scene = useBeforeAll(async () => {
+          const configWarm = await getConfig();
+          const pathsAfterFill = [...pathsSupplied];
+          const config = await getConfig();
+          return {
+            configWarm,
+            config,
+            pathsAfterFill,
+            pathsAfterHit: [...pathsSupplied],
+          };
+        });
 
-      then('it hits the 0.4.2 cache — ssm is not read again', () => {
-        expect(scene.pathsAfterFill.length).toBeGreaterThan(0);
-        expect(scene.pathsAfterHit).toEqual(scene.pathsAfterFill);
-        expect({
-          pathsAfterFill: scene.pathsAfterFill,
-          pathsAfterHit: scene.pathsAfterHit,
-        }).toMatchSnapshot();
-      });
+        then('it hits the 0.4.2 cache — ssm is not read again', () => {
+          expect(scene.pathsAfterFill.length).toBeGreaterThan(0);
+          expect(scene.pathsAfterHit).toEqual(scene.pathsAfterFill);
+          expect({
+            pathsAfterFill: scene.pathsAfterFill,
+            pathsAfterHit: scene.pathsAfterHit,
+          }).toMatchSnapshot();
+        });
 
-      then('the hit returns the config the fill produced', () => {
-        expect(scene.config).toEqual(scene.configWarm);
-        expect(scene.config.database.password).toEqual(testParamValue);
-        expect(scene.config.api.key).toEqual(testSecretValue);
-        expect(scene.config).toMatchSnapshot({
-          api: { key: expect.any(String) },
-          database: { password: expect.any(String) },
+        then('the hit returns the config the fill produced', () => {
+          expect(scene.config).toEqual(scene.configWarm);
+          expect(scene.config.database.password).toEqual(testParamValue);
+          expect(scene.config.api.key).toEqual(testSecretValue);
+          expect(scene.config).toMatchSnapshot({
+            api: { key: expect.any(String) },
+            database: { password: expect.any(String) },
+          });
         });
       });
-    });
-  });
+    },
+  );
 });

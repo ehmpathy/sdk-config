@@ -1,7 +1,6 @@
 {
   "compilerOptions": {
     "declaration": true,
-    "importsNotUsedAsValues": "remove",
     "noPropertyAccessFromIndexSignature": false,
     "noUnusedLocals": false,
     "noUnusedParameters": false,
@@ -12,20 +11,21 @@
     "outDir": "dist",
     "target": "es2020",
     "lib": [
-      "DOM"
+      "DOM",
+      "ES2023"
     ],
-    "baseUrl": ".",
+    "incremental": true,
+    "module": "node16",
+    "moduleResolution": "node16",
     "paths": {
       "@/*": [
-        "*"
-      ],
-      "@src/*": [
-        "src/*"
+        "./*"
       ]
     },
-    "incremental": true,
-    "module": "commonjs",
-    "moduleResolution": "node"
+    "types": [
+      "node",
+      "jest"
+    ]
   },
   "extends": [
     "@tsconfig/strictest/tsconfig.json",
@@ -35,6 +35,7 @@
     "**/*.ts"
   ],
   "exclude": [
+    ".agent/.cache",
     "dist",
     "coverage",
     "node_modules"
